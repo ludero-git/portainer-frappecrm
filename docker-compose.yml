@@ -1,0 +1,49 @@
+services:
+  mariadb:
+    image: mariadb:10.8
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --skip-innodb-read-only-compressed # Temporary fix for MariaDB 10.6
+    environment:
+      MYSQL_ROOT_PASSWORD: 123
+    networks:
+      - frappecrm
+    volumes:
+      - mariadb-data:/var/lib/mysql
+
+  redis:
+    image: redis:alpine
+    networks:
+      - frappecrm
+
+  frappe:
+    image: frappe/bench:latest
+    command: bash /workspace/init.sh
+    environment:
+      - SHELL=/bin/bash
+    working_dir: /home/frappe
+    networks:
+      - traefik_net
+      - frappecrm
+    volumes:
+      - .:/workspace
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.frappe.rule=Host(`crm.docker.ludero.nl`)
+      - traefik.http.routers.frappe.service=frappe
+      - traefik.http.routers.frappe.entrypoints=https
+      - traefik.http.services.frappe.loadbalancer.server.port=8000
+      - traefik.http.services.frappe.loadbalancer.server.scheme=http
+    #ports:
+    #  - 8000:8000
+    #  - 9000:9000
+
+volumes:
+  mariadb-data:
+
+networks:
+  traefik_net:
+    external: true
+  frappecrm:
