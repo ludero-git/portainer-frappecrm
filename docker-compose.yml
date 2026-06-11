@@ -33,7 +33,7 @@ services:
       - traefik.enable=true
       - traefik.http.routers.frappe.rule=Host(`crm.docker.ludero.nl`)
       - traefik.http.routers.frappe.service=frappe
-      - traefik.http.routers.frappe.entrypoints=https
+      - traefik.http.routers.frappe.entrypoints=websecure
       - traefik.http.services.frappe.loadbalancer.server.port=8000
       - traefik.http.services.frappe.loadbalancer.server.scheme=http
     #ports:
